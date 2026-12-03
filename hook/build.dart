@@ -9,7 +9,11 @@
 // Alternatively, `hooks.user_defines.flutter_brainflow.lib_dir` points at a
 // directory with prebuilt libraries (e.g. your own BrainFlow build). Every
 // shared library in it is bundled; for Android, `<lib_dir>/<abi>/` is used if
-// it exists. User-defines are read from the app's (workspace root) pubspec:
+// it exists. For targets without prebuilt libraries and without `lib_dir`
+// (iOS, macOS, Windows, Linux arm64) nothing is bundled: the build succeeds,
+// but BrainFlow calls fail at runtime.
+//
+// User-defines are read from the app's (workspace root) pubspec:
 //
 //   hooks:
 //     user_defines:
@@ -39,11 +43,12 @@ void main(List<String> args) async {
     } else {
       final target = targetLibs(os, arch);
       if (target == null) {
-        throw UnsupportedError(
-          'flutter_brainflow has no prebuilt BrainFlow libraries for '
-          '$os/$arch. Supported: linux/x64 and android. Set '
-          'hooks.user_defines.flutter_brainflow.lib_dir to use your own.',
-        );
+        // No prebuilt libraries for this target (e.g. iOS, macOS, Windows,
+        // Linux arm64). Bundle nothing instead of failing, so multi-platform
+        // apps still build; any BrainFlow call then fails at runtime because
+        // the native functions can't be resolved. Use `lib_dir` to provide
+        // your own build.
+        return;
       }
       final archive = await _download(target.archive, _cacheDir(input));
       // Depend on the archive, not on the files extracted from it: those are

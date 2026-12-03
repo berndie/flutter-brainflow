@@ -216,6 +216,14 @@ and run native tests if you touched `ffi/`, `board/`, `data_filter/`, `ml/` or
 - Data handler calls copy Dart → native → Dart. Fine for EEG-sized arrays;
   if it ever shows up in profiles, `isLeaf` bindings can take
   `Float64List.address` directly without copying.
+- Targets without prebuilt libs (iOS, macOS, Windows, Linux arm64) and no
+  `lib_dir`: the hook bundles nothing and succeeds, so multi-platform apps
+  still build. BrainFlow calls then fail at runtime ("Couldn't resolve
+  native function"). iOS findings (2026-12-03): BrainFlow publishes no iOS
+  binaries, but 5.23.0 can build them (`tools/apple/build_xcframeworks.sh`,
+  `BRAINFLOW_APPLE_DYNAMIC_FRAMEWORKS=ON`), and its loader looks for
+  `@rpath/<Name>.framework/<Name>`, which matches how Flutter wraps code
+  assets (`libMuseLib.dylib` -> `MuseLib.framework/MuseLib`).
 - Hook dependencies must be *inputs* (the cached archive, `lib_dir` files),
   never files the hook itself writes, or Flutter reports "File modified
   during build".

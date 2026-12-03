@@ -14,7 +14,7 @@ channel code.
 | --- | --- |
 | Linux x64 | supported |
 | Android (minSdk 31) | builds and packages; not yet verified on a device |
-| macOS, Windows | planned |
+| macOS, Windows, iOS | planned; apps build, but BrainFlow calls fail at runtime (no libraries bundled) |
 
 ## Usage
 

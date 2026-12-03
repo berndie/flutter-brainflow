@@ -6,7 +6,9 @@ Versions track BrainFlow: `<ourVersion>+bf<brainflowVersion>` (from M6 on).
 
 - Native delivery via build hook: pinned BrainFlow 5.23.0 libraries are
   downloaded (SHA-256 verified) or taken from the `lib_dir` user-define.
-  Linux x64 and Android (arm64, armv7, x86_64, x86).
+  Linux x64 and Android (arm64, armv7, x86_64, x86). On other targets
+  (iOS, macOS, Windows, Linux arm64) the hook bundles nothing instead of
+  failing the build; BrainFlow calls then fail at runtime.
 - All BrainFlow enums (`BoardIds`, `BrainFlowPresets`, `LogLevels`, ...),
   generated from the vendored headers.
 - `BoardShim`: synchronous 1:1 wrapper of BrainFlow's board controller
